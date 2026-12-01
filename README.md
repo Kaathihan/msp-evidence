@@ -1,6 +1,15 @@
 # msp-evidence
 
+[![CI](https://github.com/Kaathihan/msp-evidence/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/msp-evidence/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Kaathihan/msp-evidence/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/msp-evidence/actions/workflows/codeql.yml)
+
 **Cross-Vendor Compliance Evidence Collector & Gap Roadmap Generator** for Managed Service Providers (MSPs).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="msp-evidence terminal preview" src="assets/hero-dark.svg" width="880">
+</picture>
 
 `msp-evidence` runs read-only local endpoint collectors, ingests exported JSON telemetry from companion MSP security tools (`msp-snap`, `dns-flightcheck`, `iam-blast`, `restore-prove`), maps signals to compliance controls (**CIS Controls v8 IG1**, **HIPAA Security Rule**, **NIST CSF 2.0**), and generates an auditor-ready SHA-256-hashed evidence bundle alongside a client-facing remediation roadmap.
 
@@ -115,6 +124,23 @@ List supported frameworks:
 - `evidence-manifest.json` — Complete machine-readable manifest with control evaluations, summary counts, and SHA-256 digests + byte sizes of every collected artifact.
 - `evidence-bundle.zip` — Auditor-ready ZIP archive containing `evidence-manifest.json`, `gap-roadmap.md`, and `artifacts/*.json`.
 - `gap-roadmap.md` — Client-facing Markdown remediation roadmap grouped by priority (`Critical`, `High`, `Medium`, `Low`).
+
+## Field Use Cases
+
+### 1. Quarterly vCIO & Cyber Insurance Readiness Audit
+- **Scenario**: A regulated SMB client needs verifiable proof of endpoint encryption, MFA enforcement, DMARC, and immutable backups ahead of a cyber insurance renewal.
+- **Command**: `msp-evidence collect --client "Acme Corp" --framework cis-v8-ig1 --from-inputs inputs.json --out-dir ./q4-evidence`
+- **Outcome**: Produces a SHA-256-hashed `evidence-bundle.zip` for underwriters and a prioritized `gap-roadmap.md` highlighting remaining patch or backup gaps.
+
+### 2. Healthcare Client HIPAA Security Rule Pre-Assessment
+- **Scenario**: Onboarding a multi-clinic healthcare provider where auditors require mapped evidence against 45 CFR Part 164 technical safeguards.
+- **Command**: `msp-evidence collect --client "Northside Clinic" --framework hipaa-security --from-inputs clinic-signals.json --out-dir ./hipaa-audit`
+- **Outcome**: Maps local host posture and `iam-blast` / `restore-prove` telemetry directly to HIPAA controls with tamper-evident artifact digests in `evidence-manifest.json`.
+
+### 3. Standardized NIST CSF 2.0 Baseline Across MSP Tenants
+- **Scenario**: An MSP engineering team wants a repeatable, zero-dependency compliance check across Mac, Linux, and Windows endpoints before QBRs.
+- **Command**: `msp-evidence collect --client "Contoso Legal" --framework nist-csf-2 --out-dir ./qbr-evidence`
+- **Outcome**: Runs read-only local collectors without installing third-party agents and generates a consistent executive gap roadmap for the QBR deck.
 
 ## Development & Testing
 
